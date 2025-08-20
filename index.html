@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interschool Event Planning Portal</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.socket.io/4.0.0/socket.io.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Interschool Event Planning Portal</h1>
+            <button class="btn btn--primary" id="exportBtn">Export All to Excel</button>
+        </header>
+
+        <!-- Dashboard Stats -->
+        <section class="dashboard">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Events</h3>
+                    <p id="totalEvents">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Upcoming Events</h3>
+                    <p id="upcomingEvents">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Participants</h3>
+                    <p id="totalParticipants">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Expenses</h3>
+                    <p id="totalExpenses">₹0.00</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Points</h3>
+                    <p id="totalPoints">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tabs -->
+        <div class="tabs-container">
+            <div class="tabs-nav">
+                <button class="tab-btn active" data-tab="events">Events</button>
+                <button class="tab-btn" data-tab="participants">Participants</button>
+                <button class="tab-btn" data-tab="registrations">Registrations</button>
+                <button class="tab-btn" data-tab="schedule">Schedule</button>
+                <button class="tab-btn" data-tab="results">Results</button>
+                <button class="tab-btn" data-tab="expenses">Expenses</button>
+            </div>
+
+            <!-- Events Tab -->
+            <div class="tab-content active" id="events">
+                <div class="form-section">
+                    <h2>Add Event</h2>
+                    <form id="eventForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="eventName">Name *</label>
+                                <input type="text" class="form-control" id="eventName" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="eventCategory">Category</label>
+                                <select class="form-control" id="eventCategory">
+                                    <option value="">Select Category</option>
+                                    <option value="Sports">Sports</option>
+                                    <option value="Cultural">Cultural</option>
+                                    <option value="Academic">Academic</option>
+                                    <option value="STEM">STEM</option>
+                                    <option value="Arts">Arts</option>
+                                    <option value="General">General</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="hostSchool">Host School</label>
+                                <input type="text" class="form-control" id="hostSchool" name="host_school">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="location">Location</label>
+                                <input type="text" class="form-control" id="location">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="startDate">Start Date (DD-MM-YYYY) *</label>
+                                <input type="text" class="form-control" id="startDate" placeholder="DD-MM-YYYY" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="endDate">End Date (DD-MM-YYYY) *</label>
+                                <input type="text" class="form-control" id="endDate" placeholder="DD-MM-YYYY" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn--primary">Add Event</button>
+                    </form>
+                </div>
+
+                <div class="table-section">
+                    <h3>Event List</h3>
+                    <div class="table-container">
+                        <table id="eventsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Host School</th>
+                                    <th>Location</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <button class="btn btn--outline" id="deleteEvent">Delete Selected Event</button>
+                </div>
+            </div>
+
+            <!-- Participants Tab -->
+            <div class="tab-content" id="participants">
+                <div class="form-section">
+                    <h2>Add Participant</h2>
+                    <form id="participantForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="participantName">Name *</label>
+                                <input type="text" class="form-control" id="participantName" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="grade">Grade/Class</label>
+                                <input type="text" class="form-control" id="grade">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="phone">Phone</label>
+                                <input type="text" class="form-control" id="phone">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="email">Email</label>
+                                <input type="email" class="form-control" id="email">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn--primary">Add Participant</button>
+                    </form>
+                </div>
+
+                <div class="table-section">
+                    <h3>Participant List</h3>
+                    <div class="table-container">
+                        <table id="participantsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Grade</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <button class="btn btn--outline" id="deleteParticipant">Delete Selected Participant</button>
+                </div>
+            </div>
+
+            <!-- Registrations Tab -->
+            <div class="tab-content" id="registrations">
+                <div class="form-section">
+                    <h2>Assign Participant to Event</h2>
+                    <form id="registrationForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="regEvent">Event *</label>
+                                <select class="form-control" id="regEvent" required>
+                                    <option value="">Select Event</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="regParticipant">Participant *</label>
+                                <select class="form-control" id="regParticipant" required>
+                                    <option value="">Select Participant</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="role">Role</label>
+                                <input type="text" class="form-control" id="role" placeholder="e.g., Captain, Vice Captain, Substitute">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn--primary">Add Registration</button>
+                    </form>
+                </div>
+
+                <div class="table-section">
+                    <h3>Registrations</h3>
+                    <div class="table-container">
+                        <table id="registrationsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Event</th>
+                                    <th>Participant</th>
+                                    <th>Role</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <button class="btn btn--outline" id="deleteRegistration">Delete Selected Registration</button>
+                </div>
+            </div>
+
+            <!-- Schedule Tab -->
+            <div class="tab-content" id="schedule">
+                <div class="form-section">
+                    <h2>Add Schedule Item</h2>
+                    <form id="scheduleForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="schEvent">Event *</label>
+                                <select class="form-control" id="schEvent" required>
+                                    <option value="">Select Event</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="item">Item/Activity *</label>
+                                <input type="text" class="form-control" id="item" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="schDate">Date (DD-MM-YYYY) *</label>
+                                <input type="text" class="form-control" id="schDate" placeholder="DD-MM-YYYY" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="time">Time *</label>
+                                <input type="text" class="form-control" id="time" placeholder="e.g., 09:30 AM" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="venue">Venue</label>
+                                <input type="text" class="form-control" id="venue">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="schNotes">Notes</label>
+                                <input type="text" class="form-control" id="schNotes">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn--primary">Add Schedule</button>
+                    </form>
+                </div>
+
+                <div class="table-section">
+                    <h3>Schedule</h3>
+                    <div class="table-container">
+                        <table id="scheduleTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Event</th>
+                                    <th>Item</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Venue</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <button class="btn btn--outline" id="deleteSchedule">Delete Selected Schedule</button>
+                </div>
+            </div>
+
+            <!-- Results Tab -->
+            <div class="tab-content" id="results">
+                <div class="form-section">
+                    <h2>Add Result</h2>
+                    <form id="resultForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="resEvent">Event *</label>
+                                <select class="form-control" id="resEvent" required>
+                                    <option value="">Select Event</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="position">Position</label>
+                                <input type="text" class="form-control" id="position" placeholder="e.g., 1st, 2nd, Finalist">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="award">Award</label>
+                                <input type="text" class="form-control" id="award">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="points">Points</label>
+                                <input type="number" class="form-control" id="points" step="0.1" min="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="resNotes">Notes</label>
+                                <input type="text" class="form-control" id="resNotes">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn--primary">Add Result</button>
+                    </form>
+                </div>
+
+                <div class="table-section">
+                    <h3>Results</h3>
+                    <div class="table-container">
+                        <table id="resultsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Event</th>
+                                    <th>Position</th>
+                                    <th>Award</th>
+                                    <th>Points</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <button class="btn btn--outline" id="deleteResult">Delete Selected Result</button>
+                </div>
+            </div>
+
+            <!-- Expenses Tab -->
+            <div class="tab-content" id="expenses">
+                <div class="form-section">
+                    <h2>Add Expense</h2>
+                    <form id="expenseForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="expEvent">Event *</label>
+                                <select class="form-control" id="expEvent" required>
+                                    <option value="">Select Event</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="expCategory">Category</label>
+                                <select class="form-control" id="expCategory">
+                                    <option value="">Select Category</option>
+                                    <option value="Registration">Registration</option>
+                                    <option value="Travel">Travel</option>
+                                    <option value="Food">Food</option>
+                                    <option value="Stay">Stay</option>
+                                    <option value="Uniform/Kit">Uniform/Kit</option>
+                                    <option value="Logistics">Logistics</option>
+                                    <option value="Misc">Misc</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="amount">Amount (₹) *</label>
+                                <input type="number" class="form-control" id="amount" step="0.01" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="expDate">Date (DD-MM-YYYY) *</label>
+                                <input type="text" class="form-control" id="expDate" placeholder="DD-MM-YYYY" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="expNotes">Notes</label>
+                                <input type="text" class="form-control" id="expNotes">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn--primary">Add Expense</button>
+                    </form>
+                </div>
+
+                <div class="table-section">
+                    <h3>Expenses</h3>
+                    <div class="table-container">
+                        <table id="expensesTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Event</th>
+                                    <th>Category</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <button class="btn btn--outline" id="deleteExpense">Delete Selected Expense</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Error</h3>
+            <p id="errorMessage"></p>
+            <button class="btn btn--primary" id="closeError">OK</button>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Success</h3>
+            <p id="successMessage"></p>
+            <button class="btn btn--primary" id="closeSuccess">OK</button>
+        </div>
+    </div>
+
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
