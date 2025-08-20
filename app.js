@@ -258,7 +258,7 @@ function renderTable(tableId, dataArray, columns, getRowData) {
 }
 
 // Socket.IO Connection
-const socket = io('http://localhost:3000');
+const socket = io('https://backend-sgt9.onrender.com');
 
 // Socket Event Listeners for all entities
 socket.on('connect', () => {
